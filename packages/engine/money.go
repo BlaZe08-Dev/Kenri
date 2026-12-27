@@ -207,6 +207,10 @@ func parseSignedDecimal(s string) (Decimal, error) {
 	if neg {
 		scaled.Neg(scaled)
 	}
+	// Bound exp so the scale arithmetic below cannot overflow int.
+	if exp > 1<<30 || exp < -(1<<30) {
+		return Decimal{}, fmt.Errorf("decimal result out of range")
+	}
 	scale := len(fracPart) - exp
 	if scale < 0 {
 		if len(digits)-scale > 19 {

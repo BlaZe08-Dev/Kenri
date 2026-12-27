@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestHouseholdAggregatesAndK3(t *testing.T) {
@@ -262,6 +263,9 @@ func TestSumFractionalMembers(t *testing.T) {
 		{name: "fractional then whole", hours: []any{json.Number("1.5"), 2}, want: "3.5"},
 		{name: "exact float sum", hours: []any{float64(0.1), float64(0.2)}, want: "0.3"},
 		{name: "whole numbers", hours: []any{2, json.Number("3"), float64(4)}, want: "9"},
+		{name: "positive exponent", hours: []any{json.Number("1.5e1")}, want: "15"},
+		{name: "negative exponent", hours: []any{json.Number("15e-1")}, want: "1.5"},
+		{name: "zero with extreme exponent", hours: []any{json.Number("0e9223372036854775807"), 2}, want: "2"},
 	}
 
 	for _, tt := range tests {
@@ -300,6 +304,38 @@ func TestSumRejectsNonNumericMembers(t *testing.T) {
 			}, "2026-06-01", Options{})
 			if err == nil || !strings.Contains(err.Error(), "must be numeric") {
 				t.Fatalf("expected must be numeric error, got %v", err)
+			}
+		})
+	}
+}
+
+func TestSumRejectsExtremeExponents(t *testing.T) {
+	tests := []struct {
+		name  string
+		hours json.Number
+	}{
+		{name: "min int64", hours: "1e-9223372036854775808"},
+		{name: "max int64", hours: "1e9223372036854775807"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rp := sumHoursRulepack(`sum(members, "hours") >= 0`)
+			// Evaluate in a goroutine so a regression fails here instead of hanging.
+			done := make(chan error, 1)
+			go func() {
+				_, err := Evaluate(rp, Inputs{
+					"members": []map[string]any{{"hours": tt.hours}},
+				}, "2026-06-01", Options{})
+				done <- err
+			}()
+			select {
+			case err := <-done:
+				if err == nil || !strings.Contains(err.Error(), "must be numeric") {
+					t.Fatalf("expected must be numeric error, got %v", err)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("evaluation timed out")
 			}
 		})
 	}
