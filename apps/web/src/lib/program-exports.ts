@@ -109,3 +109,23 @@ export function buildReviewReminderIcs(
     url: program.source,
   });
 }
+
+/**
+ * Calendar reminder to check again around a date when a result may change. It
+ * never says what changes: the outcome reveals something about the person.
+ */
+export function buildChangeReminderIcs(
+  program: Pick<LiveProgram, "id" | "title"> & { source?: string },
+  changeDate: string,
+  { t, reminderDaysBefore, now = new Date() }: { t: Translate; reminderDaysBefore: readonly number[]; now?: Date },
+): string {
+  return buildDeadlineICS({
+    uid: `change-${program.id}-${changeDate}@kenri`,
+    summary: `${t("timeline.reminder_title")}: ${program.title}`,
+    description: t("timeline.reminder_body"),
+    dateISO: changeDate,
+    reminderDaysBefore,
+    dtStamp: now,
+    url: program.source,
+  });
+}

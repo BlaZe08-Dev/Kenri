@@ -356,7 +356,7 @@ progress::-moz-progress-bar { background: #825697; }
 .workspace-entry textarea { resize: vertical; width: 100%; min-width: 0; padding: .65rem; border: 1px solid #b9a8bc; border-radius: .55rem; font: inherit; color: var(--ink); background: var(--white); }
 .workspace-evidence { white-space: pre-wrap; }
 .workspace-actions { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .65rem; }
-.workspace-actions .actions { margin-top: .65rem; }
+.workspace-actions .actions, .criteria .actions { margin-top: .65rem; }
 .workspace-actions li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
 .workspace-members { margin-top: 1rem; }
 .workspace-members form { display: grid; grid-template-columns: 1.5fr 1fr auto; align-items: end; gap: .8rem; border-top: 1px solid var(--line); padding-block: .7rem; }

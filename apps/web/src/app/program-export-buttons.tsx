@@ -16,7 +16,7 @@ import { useI18n } from "./locale-provider";
 const DAY_CHECK_MS = 60_000;
 
 /** Today's local date, kept current in a tab that stays open past midnight. */
-function useToday(): [string, () => void] {
+export function useToday(): [string, () => void] {
   const [today, setToday] = useState(() => localToday());
   useEffect(() => {
     const refresh = () => setToday(localToday());

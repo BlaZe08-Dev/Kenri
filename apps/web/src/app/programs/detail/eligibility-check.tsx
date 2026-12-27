@@ -3,6 +3,7 @@
 import { VaultPanel } from "./vault-panel";
 import { EligibilityReceiptPanel } from "./eligibility-receipt-panel";
 import { CliffEffectCurve } from "./cliff-effect-curve";
+import { EligibilityTimeline } from "./eligibility-timeline";
 import { ResultExplanation } from "./result-explanation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { displayDate, type Check } from "../../../lib/programs";
@@ -42,9 +43,10 @@ function localDate() {
     .map((part) => String(part).padStart(2, "0")).join("-");
 }
 
-export function EligibilityCheck({ vaultId, program, programTitle, check, inlineRulepack }: { vaultId?: string } & {
+export function EligibilityCheck({ vaultId, program, programTitle, programSource, check, inlineRulepack }: { vaultId?: string } & {
   program: string;
   programTitle?: string;
+  programSource?: string;
   check: Check;
   inlineRulepack?: Record<string, unknown>;
 }) {
@@ -61,6 +63,7 @@ export function EligibilityCheck({ vaultId, program, programTitle, check, inline
   const [hypotheticalActive, setHypotheticalActive] = useState(false);
   const [whatIfExpanded, setWhatIfExpanded] = useState(false);
   const [whatIfError, setWhatIfError] = useState(false);
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const resultHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -113,6 +116,7 @@ export function EligibilityCheck({ vaultId, program, programTitle, check, inline
     setActiveAsOf("");
     setWhatIfError(false);
     setHypotheticalActive(false);
+    setTimelineOpen(false);
   }
 
   function applyAnswerToForm(form: HTMLFormElement, id: string, value: EligibilityAnswer | undefined) {
@@ -174,6 +178,7 @@ export function EligibilityCheck({ vaultId, program, programTitle, check, inline
       applyAnswerToForm(form, inputId, value);
       setAnswered([...new FormData(form).values()].filter(Boolean).length);
       setHypotheticalActive(true);
+      setTimelineOpen(false);
       setActiveAnswers(nextAnswers);
       setActiveAsOf(today);
       setDecision(result);
@@ -196,6 +201,7 @@ export function EligibilityCheck({ vaultId, program, programTitle, check, inline
     }
     setAnswered([...new FormData(form).values()].filter(Boolean).length);
     setHypotheticalActive(false);
+    setTimelineOpen(false);
     setWhatIfError(false);
     const result = evaluateWithWasm(published.rulepack, originalAnswers, today);
     if (result && Object.hasOwn(outcomeKeys, result.outcome)) {
@@ -340,6 +346,18 @@ export function EligibilityCheck({ vaultId, program, programTitle, check, inline
           intro={`${hypotheticalActive ? t("checker.hypothetical_eyebrow") : t("checker.result_eyebrow")}. ${t(outcomeKeys[decision.outcome])}.`}
           reasons={explainDecision(decision, check, t)}
           closing={t("checker.final_decision_note")}
+        />
+      )}
+      {decision && published && activeAnswers && (
+        <EligibilityTimeline
+          program={{ id: vaultId ?? program, slug: program, title: programTitle ?? program, source: programSource }}
+          rulepack={published.rulepack}
+          answers={activeAnswers}
+          asOf={activeAsOf}
+          reviewDue={published.review_due}
+          hypothetical={hypotheticalActive}
+          open={timelineOpen}
+          onToggle={() => setTimelineOpen((open) => !open)}
         />
       )}
       {decision && (

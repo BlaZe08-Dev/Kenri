@@ -14,6 +14,7 @@ Significant user-facing changes belong here. Release entries should use the rele
 
 ### Added
 
+- The eligibility checker has an "Upcoming changes timeline" that shows, on the device, how a result could change over the next 12 months, marks changes dated after the rule review date, and offers calendar reminders (.ics) (#396).
 - `rulepack-diff` reports per-criterion and `missing_inputs` changes even when the outcome is unchanged, and adds `--format json|markdown` output and a `--fail-on-lost` exit gate (#308).
 - TypeScript SDK: `index.d.mts` declarations for `KenriClient`, `KenriApiError` and the documented
   request/response types, plus `generatePacket` for `POST /v1/packets` (#218).
