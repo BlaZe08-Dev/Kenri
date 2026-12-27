@@ -453,6 +453,11 @@ func (c *evalCtx) evalCall(n *exprNode) (k3Val, error) {
 				c.addMissingField(missingFields, field, used)
 				continue
 			}
+			if _, iok := toInt64(raw); !iok {
+				if d, dok := toDecimal(raw); dok {
+					raw = d
+				}
+			}
 			if d, dok := raw.(Decimal); dok {
 				if !useDecimal {
 					decTotal = decimalFromInt(total)
